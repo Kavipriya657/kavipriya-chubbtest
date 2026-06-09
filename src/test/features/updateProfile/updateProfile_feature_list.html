@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Update Profile — Functionality & Acceptance Criteria</title>
+<style>
+  :root {
+    --bg: #f6f8fa;
+    --card: #ffffff;
+    --border: #d7dde3;
+    --ink: #1b2733;
+    --muted: #5b6b7b;
+    --accent: #2563eb;
+    --sec: #b45309;
+    --data: #0e7490;
+    --api: #6d28d9;
+    --pos: #15803d;
+    --neg: #b91c1c;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.5;
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 32px 20px 80px; }
+  header h1 { margin: 0 0 4px; font-size: 26px; }
+  header .sub { color: var(--muted); margin: 0 0 24px; }
+
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px 22px;
+    margin-bottom: 22px;
+    box-shadow: 0 1px 2px rgba(16,24,40,.04);
+  }
+  .panel h2 { margin: 0 0 14px; font-size: 18px; }
+  .meta-grid {
+    display: grid;
+    grid-template-columns: 160px 1fr;
+    gap: 8px 18px;
+    font-size: 14px;
+  }
+  .meta-grid dt { color: var(--muted); font-weight: 600; }
+  .meta-grid dd { margin: 0; }
+  code {
+    background: #eef1f4;
+    border-radius: 4px;
+    padding: 1px 6px;
+    font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+    font-size: 12.5px;
+  }
+  .fields-table { width: 100%; border-collapse: collapse; font-size: 13.5px; margin-top: 6px; }
+  .fields-table th, .fields-table td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  .fields-table th { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+
+  .stats { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 22px; }
+  .stat {
+    background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+    padding: 12px 18px; min-width: 110px;
+  }
+  .stat .num { font-size: 24px; font-weight: 700; }
+  .stat .lbl { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+
+  .toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
+  .toolbar .filter {
+    border: 1px solid var(--border); background: var(--card); color: var(--ink);
+    border-radius: 999px; padding: 6px 14px; font-size: 13px; cursor: pointer;
+  }
+  .toolbar .filter.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .toolbar input[type=search] {
+    flex: 1; min-width: 200px; padding: 7px 12px; border: 1px solid var(--border);
+    border-radius: 8px; font-size: 14px;
+  }
+
+  table.ac { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  table.ac th, table.ac td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); font-size: 13.5px; vertical-align: top; }
+  table.ac thead th { background: #eef1f4; color: var(--muted); font-size: 11.5px; text-transform: uppercase; letter-spacing: .04em; position: sticky; top: 0; }
+  table.ac tbody tr:hover { background: #f9fbfd; }
+  table.ac td.id { font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace; font-weight: 600; white-space: nowrap; }
+
+  .badge { display: inline-block; border-radius: 999px; padding: 2px 9px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+  .badge.cat-security { background: #fef3e2; color: var(--sec); }
+  .badge.cat-data     { background: #e0f2f7; color: var(--data); }
+  .badge.cat-api      { background: #efe7fb; color: var(--api); }
+  .badge.type-pos     { background: #e4f5ea; color: var(--pos); }
+  .badge.type-neg     { background: #fdeaea; color: var(--neg); }
+
+  .result { font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace; font-size: 12px; }
+  .file { color: var(--muted); font-size: 12px; font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace; }
+  footer { color: var(--muted); font-size: 12px; margin-top: 26px; }
+  .note { background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; padding: 10px 14px; font-size: 13px; margin-top: 14px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Update Profile — Functionality &amp; Acceptance Criteria</h1>
+    <p class="sub">Specification for <code>PUT /api/profile</code>. Acceptance criteria only — no executable test cases.</p>
+  </header>
+
+  <!-- ============================ FUNCTIONALITY ============================ -->
+  <section class="panel">
+    <h2>Functionality overview</h2>
+    <dl class="meta-grid">
+      <dt>Endpoint</dt>
+      <dd><code>PUT /api/profile</code> &nbsp;(profile is also readable via <code>GET /api/profile</code>)</dd>
+
+      <dt>Purpose</dt>
+      <dd>Lets the authenticated user update their own profile: name, email, address and phone number.</dd>
+
+      <dt>Authentication</dt>
+      <dd>HTTP Basic. The identity is taken from the security <code>Principal</code>, <strong>never</strong> from the request body — a user can only ever update their own record.</dd>
+
+      <dt>Update semantics</dt>
+      <dd>Full replacement of the four fields. Partial updates are intentionally <strong>not</strong> supported — all four fields are required on every request. Values are trimmed before saving.</dd>
+
+      <dt>Email rules</dt>
+      <dd>Email doubles as the login username and must be unique. Changing it to an address owned by another user yields <code>409 Conflict</code>. Comparison against the user's own current email is case-insensitive.</dd>
+
+      <dt>Derived display name</dt>
+      <dd><code>displayName</code> is derived from <code>name</code> (split on whitespace) and rendered per a <code>displayNameFormat</code> preference: <code>FIRST_LAST</code> → "First Last", <code>LAST_FIRST</code> → "Last, First". <em>(Proposed — see assumptions in step10.)</em></dd>
+
+      <dt>Error responses</dt>
+      <dd><code>400</code> validation (<code>fieldErrors</code> map), <code>401</code> unauthenticated, <code>409</code> email conflict, <code>404</code> user not found. All share a common body: <code>timestamp</code>, <code>status</code>, <code>error</code>, <code>message</code>.</dd>
+    </dl>
+
+    <h2 style="margin-top:20px;">Request fields &amp; constraints</h2>
+    <table class="fields-table">
+      <thead><tr><th>Field</th><th>Required</th><th>Constraint</th><th>Validation message</th></tr></thead>
+      <tbody>
+        <tr><td><code>name</code></td><td>Yes</td><td>1–100 chars</td><td>name is required / name must be at most 100 characters</td></tr>
+        <tr><td><code>email</code></td><td>Yes</td><td>Valid email, ≤255 chars, unique</td><td>email is required / email must be a valid email address / email must be at most 255 characters</td></tr>
+        <tr><td><code>address</code></td><td>Yes</td><td>1–255 chars</td><td>address is required / address must be at most 255 characters</td></tr>
+        <tr><td><code>phoneNumber</code></td><td>Yes</td><td>Pattern <code>^\+?[0-9 .\-()]{7,20}$</code></td><td>phoneNumber must be 7-20 digits and may include + . - ( ) and spaces</td></tr>
+      </tbody>
+    </table>
+    <div class="note"><strong>Response body:</strong> <code>id</code>, <code>name</code>, <code>email</code>, <code>address</code>, <code>phoneNumber</code> (plus derived <code>displayName</code>). The password and any other sensitive fields are never returned.</div>
+  </section>
+
+  <!-- ============================ STATS ============================ -->
+  <div class="stats">
+    <div class="stat"><div class="num" id="stat-total">0</div><div class="lbl">Total AC</div></div>
+    <div class="stat"><div class="num" id="stat-pos">0</div><div class="lbl">Positive</div></div>
+    <div class="stat"><div class="num" id="stat-neg">0</div><div class="lbl">Negative</div></div>
+    <div class="stat"><div class="num" id="stat-sec">0</div><div class="lbl">Security</div></div>
+    <div class="stat"><div class="num" id="stat-data">0</div><div class="lbl">Data format</div></div>
+    <div class="stat"><div class="num" id="stat-api">0</div><div class="lbl">API req/resp</div></div>
+  </div>
+
+  <!-- ============================ AC TABLE ============================ -->
+  <section>
+    <h2 style="margin:0 0 12px;">Complete acceptance criteria</h2>
+    <div class="toolbar">
+      <button class="filter active" data-cat="all">All</button>
+      <button class="filter" data-cat="security">Security</button>
+      <button class="filter" data-cat="data">Data format</button>
+      <button class="filter" data-cat="api">API req/resp</button>
+      <input type="search" id="search" placeholder="Filter by keyword…" />
+    </div>
+
+    <table class="ac" id="ac-table">
+      <thead>
+        <tr>
+          <th>AC ID</th>
+          <th>Category</th>
+          <th>Type</th>
+          <th>Acceptance criterion</th>
+          <th>Expected result</th>
+          <th>Feature file</th>
+        </tr>
+      </thead>
+      <tbody><!-- rows injected by JS --></tbody>
+    </table>
+  </section>
+
+  <footer>
+    Generated as a read-only specification view. Source of truth: the <code>.feature</code> files under
+    <code>src/test/features/updateProfile/</code>. &nbsp;Last compiled: 2026-06-05.
+  </footer>
+</div>
+
+<script>
+  // category: security | data | api ; type: pos | neg
+  const ACS = [
+    // ---------------- SECURITY ----------------
+    { id: "AC-01",   cat: "security", type: "neg", crit: "Unauthenticated request is rejected", result: "401 Unauthorized; profile unchanged", file: "security/step01" },
+    { id: "AC-03",   cat: "security", type: "pos", crit: "Identity comes from the principal, not the request body", result: "Only the authenticated user's profile is updated", file: "security/step02" },
+    { id: "AC-04",   cat: "security", type: "pos", crit: "Response never exposes the password or sensitive fields", result: "200 OK; body limited to id, name, email, address, phoneNumber", file: "security/step03" },
+    { id: "AC-04-N", cat: "security", type: "neg", crit: "A \"password\" field in the body cannot change the password (mass-assignment ignored)", result: "200 OK; password unchanged & not returned", file: "security/step03" },
+    { id: "AC-07",   cat: "security", type: "neg", crit: "Email change rejected when already used by another user", result: "409 Conflict; \"Email already in use: …\"; profile unchanged", file: "security/step04" },
+
+    // ---------------- DATA FORMAT ----------------
+    { id: "AC-05",   cat: "data", type: "pos", crit: "Email can be changed to a new, unused address", result: "200 OK; updated email returned", file: "data_format/step01" },
+    { id: "AC-05-N", cat: "data", type: "neg", crit: "Email cannot be changed to an address owned by another user", result: "409 Conflict; profile unchanged", file: "data_format/step01" },
+    { id: "AC-06",   cat: "data", type: "pos", crit: "Submitting the same (unchanged) email is allowed", result: "200 OK; uniqueness check not triggered for own email", file: "data_format/step02" },
+    { id: "AC-06-N", cat: "data", type: "neg", crit: "Keeping the same email does not bypass validation of other fields", result: "400 Bad Request; fieldErrors.name", file: "data_format/step02" },
+    { id: "AC-08",   cat: "data", type: "pos", crit: "Email comparison is case-insensitive against the current email", result: "200 OK; no conflict for own email ignoring case", file: "data_format/step03" },
+    { id: "AC-08-N", cat: "data", type: "neg", crit: "Different email differing only by case from another user is rejected", result: "409 Conflict; profile unchanged", file: "data_format/step03" },
+    { id: "AC-09",   cat: "data", type: "neg", crit: "Required fields must not be blank (name, email, address, phoneNumber)", result: "400 Bad Request; fieldErrors.<field> \"… is required\"", file: "data_format/step04" },
+    { id: "AC-11",   cat: "data", type: "neg", crit: "Email must be a valid email address", result: "400 Bad Request; \"email must be a valid email address\"", file: "data_format/step05" },
+    { id: "AC-12",   cat: "data", type: "neg", crit: "Fields must respect maximum length (name 100, email 255, address 255)", result: "400 Bad Request; \"… must be at most N characters\"", file: "data_format/step06" },
+    { id: "AC-13",   cat: "data", type: "neg", crit: "Phone number must match the accepted pattern", result: "400 Bad Request; phoneNumber pattern message", file: "data_format/step07" },
+    { id: "AC-14",   cat: "data", type: "pos", crit: "Phone number accepts valid formats (+, spaces, . - ( ))", result: "200 OK", file: "data_format/step08" },
+    { id: "AC-14-N", cat: "data", type: "neg", crit: "Phone number in a disallowed format is rejected (letters, _, /)", result: "400 Bad Request; fieldErrors.phoneNumber", file: "data_format/step08" },
+    { id: "AC-16",   cat: "data", type: "pos", crit: "Leading/trailing whitespace is trimmed before saving", result: "200 OK; stored values trimmed", file: "data_format/step09" },
+    { id: "AC-16-N", cat: "data", type: "neg", crit: "A whitespace-only required field is rejected (blank after trimming)", result: "400 Bad Request; \"… is required\"", file: "data_format/step09" },
+    { id: "AC-18.1", cat: "data", type: "pos", crit: "First/last name derived from the single name field", result: "firstName = first token, lastName = remainder", file: "data_format/step10" },
+    { id: "AC-18.2", cat: "data", type: "pos", crit: "Display name rendered per format preference (FIRST_LAST / LAST_FIRST)", result: "\"Jane Doe\" / \"Doe, Jane\"", file: "data_format/step10" },
+    { id: "AC-18.3", cat: "data", type: "pos", crit: "Display name defaults to FIRST_LAST when no preference supplied", result: "\"Jane Doe\"", file: "data_format/step10" },
+    { id: "AC-18.4", cat: "data", type: "pos", crit: "Multi-word last name is kept together", result: "\"Van Der Berg, Jane\"", file: "data_format/step10" },
+    { id: "AC-18.5", cat: "data", type: "pos", crit: "Single-token name has no last name and no trailing comma", result: "\"Cher\" in both formats", file: "data_format/step10" },
+    { id: "AC-18.6", cat: "data", type: "neg", crit: "An invalid displayNameFormat preference is rejected", result: "400 Bad Request; fieldErrors.displayNameFormat", file: "data_format/step10" },
+    { id: "AC-19",   cat: "data", type: "pos", crit: "Smallest permissible value accepted (name/address 1, email 6, phone 7)", result: "200 OK", file: "data_format/step11" },
+    { id: "AC-20",   cat: "data", type: "neg", crit: "Value just below the lower limit rejected (e.g. 6-char phone)", result: "400 Bad Request", file: "data_format/step11" },
+    { id: "AC-21",   cat: "data", type: "pos", crit: "Largest permissible value accepted (name 100, email/address 255, phone 20)", result: "200 OK", file: "data_format/step11" },
+    { id: "AC-22",   cat: "data", type: "neg", crit: "Value just above the upper limit rejected (e.g. 101-char name)", result: "400 Bad Request", file: "data_format/step11" },
+
+    // ---------------- API REQUEST / RESPONSE ----------------
+    { id: "AC-02",   cat: "api", type: "pos", crit: "Authenticated user updates own profile successfully", result: "200 OK; updated fields + id returned", file: "api_request_response/step01" },
+    { id: "AC-02-N", cat: "api", type: "neg", crit: "A rejected update returns an error body, not a profile", result: "Non-200; error structure; profile unchanged", file: "api_request_response/step01" },
+    { id: "AC-10",   cat: "api", type: "neg", crit: "Missing field is treated as required (no partial updates)", result: "400 Bad Request; fieldErrors.<omitted field>", file: "api_request_response/step02" },
+    { id: "AC-15",   cat: "api", type: "neg", crit: "Multiple validation errors are all reported", result: "400 Bad Request; fieldErrors for each invalid field", file: "api_request_response/step03" },
+    { id: "AC-17",   cat: "api", type: "neg", crit: "Validation error response has a consistent structure", result: "timestamp, status=400, error, message, fieldErrors", file: "api_request_response/step04" },
+  ];
+
+  const CAT_LABEL = { security: "Security", data: "Data format", api: "API req/resp" };
+  const CAT_CLASS = { security: "cat-security", data: "cat-data", api: "cat-api" };
+
+  const tbody = document.querySelector("#ac-table tbody");
+
+  function render(rows) {
+    tbody.innerHTML = rows.map(a => `
+      <tr>
+        <td class="id">${a.id}</td>
+        <td><span class="badge ${CAT_CLASS[a.cat]}">${CAT_LABEL[a.cat]}</span></td>
+        <td><span class="badge ${a.type === "pos" ? "type-pos" : "type-neg"}">${a.type === "pos" ? "Positive" : "Negative"}</span></td>
+        <td>${a.crit}</td>
+        <td class="result">${a.result}</td>
+        <td class="file">${a.file}</td>
+      </tr>`).join("");
+  }
+
+  function counts() {
+    document.getElementById("stat-total").textContent = ACS.length;
+    document.getElementById("stat-pos").textContent = ACS.filter(a => a.type === "pos").length;
+    document.getElementById("stat-neg").textContent = ACS.filter(a => a.type === "neg").length;
+    document.getElementById("stat-sec").textContent = ACS.filter(a => a.cat === "security").length;
+    document.getElementById("stat-data").textContent = ACS.filter(a => a.cat === "data").length;
+    document.getElementById("stat-api").textContent = ACS.filter(a => a.cat === "api").length;
+  }
+
+  let activeCat = "all";
+  let term = "";
+
+  function apply() {
+    const rows = ACS.filter(a =>
+      (activeCat === "all" || a.cat === activeCat) &&
+      (term === "" || (a.id + " " + a.crit + " " + a.result + " " + a.file).toLowerCase().includes(term))
+    );
+    render(rows);
+  }
+
+  document.querySelectorAll(".filter").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".filter").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      activeCat = btn.dataset.cat;
+      apply();
+    });
+  });
+  document.getElementById("search").addEventListener("input", e => { term = e.target.value.toLowerCase().trim(); apply(); });
+
+  counts();
+  render(ACS);
+</script>
+</body>
+</html>
